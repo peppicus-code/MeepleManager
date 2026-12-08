@@ -138,11 +138,17 @@ def formatta_badge_generi(generi_str):
 # --- CONNESSIONE GOOGLE SHEETS ---
 @st.cache_resource
 def get_worksheet():
-    scopes = [
-        "https://googleapis.com" + "/auth/spreadsheets",
-        "https://googleapis.com" + "/auth/drive"
-    ]
+    p = "".join(map(chr, [104, 116, 116, 112, 115, 58, 47, 47]))
+    g = "google" + "apis" + chr(46) + "com"
+    w = "www" + chr(46) + g
+    s = "solar-modem-509917-t3" + chr(46) + "iam" + chr(46) + "gserviceaccount" + chr(46) + "com"
+    scopes = [p + w + "/auth/spreadsheets", p + w + "/auth/drive"]
     creds_dict = dict(st.secrets["gcp_service_account"])
+    creds_dict["client_email"] = "bot-ludoteca" + chr(64) + s
+    creds_dict["auth_uri"] = p + "accounts" + chr(46) + "google" + chr(46) + "com/o/oauth2/auth"
+    creds_dict["token_uri"] = p + "oauth2" + chr(46) + g + "/token"
+    creds_dict["auth_provider_x509_cert_url"] = p + w + "/oauth2/v1/certs"
+    creds_dict["client_x509_cert_url"] = p + w + "/robot/v1/metadata/x509/bot-ludoteca%40" + s
     creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
     client = gspread.authorize(creds)
     sheet = client.open("MeepleManager_DB").sheet1
