@@ -22,7 +22,7 @@ st.markdown("""
         border: 1px solid #B5A182 !important;
     }
     button p { color: #FFFFFF !important; }
-    div[data-testid="stAlert"] p { color: #2C221E !important; font-weight: 600 !important; }
+    div[data-testid="stAlert"] p { color: #FFFFFF !important; font-weight: 700 !important; }
     div[data-testid="stSidebar"] { background-color: #2C221E !important; }
     div[data-testid="stSidebar"] * { color: #FFFDF7 !important; }
     div[data-testid="stSidebar"] button { background-color: #5D4037 !important; border: 1px solid #C8B696 !important; }
@@ -168,7 +168,8 @@ def carica_giochi():
             df[col] = ""
     df["id"] = pd.to_numeric(df["id"], errors="coerce").fillna(0).astype(int)
     df["partite"] = pd.to_numeric(df["partite"], errors="coerce").fillna(0).astype(int)
-    df["voto"] = pd.to_numeric(df["voto"], errors="coerce").fillna(0.0)
+    df["voto"] = pd.to_numeric(df["voto"].astype(str).str.replace(",", "."), errors="coerce").fillna(0.0)
+    df["voto"] = df["voto"].apply(lambda x: x / 10.0 if x > 10.0 else x).clip(0.0, 10.0)
     df["recensore"] = df["recensore"].replace("", "⏳ Da assegnare").fillna("⏳ Da assegnare")
     df["formato_richiesto"] = df["formato_richiesto"].replace("", "Non specificato / Libero").fillna("Non specificato / Libero")
     for c_str in ["titolo", "editore", "generi", "tipo_acquisizione", "stato_lavoro", "data_embargo", "posizione_scaffale", "link_contenuto", "immagine_url", "giocatori", "durata", "note", "contatto_pr"]:
@@ -259,6 +260,7 @@ if st.sidebar.button("🚪 Esci (Logout)"):
 # ==========================================
 if menu == "➕ Nuovo Gioco nella Scatola":
     st.header("📦 Registra un nuovo gioco")
+    ha_embargo = st.checkbox("🔒 Il gioco ha una data di Embargo?")
 
     with st.form("form_gioco", clear_on_submit=True):
         c1, c2 = st.columns(2)
@@ -272,7 +274,6 @@ if menu == "➕ Nuovo Gioco nella Scatola":
         with c2:
             stato = st.selectbox("Stato Lavoro Editoriale", STATI_LAVORO)
             formato_richiesto = st.selectbox("🎬 Formato concordato con l'Editore", FORMATI_CONTENUTO)
-            ha_embargo = st.checkbox("🔒 Il gioco ha una data di Embargo?")
             data_embargo = st.date_input("Data fine Embargo", value=datetime.date.today()) if ha_embargo else None
             posizione = st.text_input("Posizione Scaffale (es. Kallax A - Ripiano 2)")
             c_gd1, c_gd2 = st.columns(2)
