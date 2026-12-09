@@ -672,3 +672,15 @@ elif menu == "🎬 Archivio Video & Reel":
                 with cv_info:
                     st.subheader(vrow["titolo_video"])
                     st.markdown(f'<span class="format-badge">{vrow["piattaforma"]}</span> <span class="reviewer-badge">{vrow["autore"]}</span>', unsafe_allow_html=True)
+                    st.markdown(f"🎲 **Gioco:** {vrow['gioco_collegato']} | 📅 **Data:** {vrow['data_video']}")
+                    if vrow["note_video"]:
+                        st.caption(f"📝 {vrow['note_video']}")
+                    st.markdown(f"🔗 [Apri link video originale]({vrow['link_video']})")
+                    if st.button("🗑️ Elimina video", key=f"del_vid_{vrow['id']}"):
+                        elimina_video(vrow["id"])
+                        st.rerun()
+                with cv_player:
+                    if "youtu" in vrow["link_video"].lower():
+                        st.video(vrow["link_video"])
+                    else:
+                        st.info("Anteprima diretta disponibile per YouTube; clicca sul link a sinistra per aprire Instagram, TikTok o Google Drive.")
